@@ -1,0 +1,6 @@
+.venv/
+.codearts_env
+codearts_credentials.json
+codearts_credentials.json.tmp
+__pycache__/
+codearts_welfare_ledger.json

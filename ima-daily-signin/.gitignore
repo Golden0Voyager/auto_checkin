@@ -1,0 +1,16 @@
+# 凭证等同账号钥匙，绝不入库
+credentials.json
+credentials.json.bak
+.ima-cred-*
+
+# 运行产物
+signin.log
+checkin.err
+result.json
+login_qr.png
+login_qr.jpg
+.ima_state.json
+.ima_state.json.bak
+__pycache__/
+*.pyc
+.pytest_cache/

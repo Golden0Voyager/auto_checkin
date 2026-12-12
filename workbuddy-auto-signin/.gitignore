@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# WorkBuddy local workspace data (contains credentials / memory / automation config)
+.workbuddy/
+signin.log
+qoder_signin.log
+
+# 本机的 macOS launchd 安装/卸载脚本（非上游文件）
+# 不提交；同时让 `git clean -fd` 不会误删它们
+install-launchd.sh
+uninstall-launchd.sh
+
+# 本机的 macOS Qoder 每日 Credits 领取脚本（非上游文件）
+# 不提交；同时让 `git clean -fd` 不会误删它们
+qoder-token.js
+qoder-claim-macos.sh
+install-qoder-launchd.sh
+uninstall-qoder-launchd.sh
+
+# 国际版机器配置抓取与领取脚本（本机专用，含设备令牌，勿提交）
+qoder-intl-claim.py
+qoder-capture-intl-headers.sh
+
+# launchd 入口包装脚本（本机专用，非上游文件）
+run-signin.sh
+
+# 本机的 WorkBuddy AI 版（国际版）launchd 脚本（非上游文件）
+run-signin-ai.sh
+install-ai-launchd.sh

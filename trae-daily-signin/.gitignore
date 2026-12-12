@@ -1,0 +1,17 @@
+# 凭据与本地状态，绝不能进版本库
+credentials.json
+.login_session.json
+.trae_state.json
+*.bak
+*.tmp
+*.disabled
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+
+# 日志 / 回调链接临时文件
+signin.log
+*.log
