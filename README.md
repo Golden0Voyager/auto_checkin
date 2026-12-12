@@ -47,8 +47,11 @@ Secret（`DAILYCHECKIN_CONFIG` / `RQ_COOKIE`）存放在本仓库
 - `workbuddy-auto-signin/` 上游为 88lin/workbuddy-auto-signin（真 fork，活跃维护）；
   本地 `signin.py` 有大量定制（成长中心/AI 版移植等），子树拉取大概率在
   `signin.py` 冲突，需手工合。
-- `rq-checkin/` 无上游（原独立仓库已删除，代码以本仓库为准；云端执行
-  实际用 `dailycheckin/rq_checkin.py`，两份拷贝需注意同步）。
+- `rq-checkin/` 上游为 qianyyu/rq-checkin（原为其 fork，2026-11-18 删除 fork 后
+  代码合并进 dailycheckin 仓库运行；本地代码与上游逐字节一致）。同步：
+  `git subtree pull --prefix=rq-checkin https://github.com/qianyyu/rq-checkin.git main`
+  注意本地有两份拷贝（`rq-checkin/rq_checkin.py` 与云端实际执行的
+  `dailycheckin/rq_checkin.py`），改一处要同步另一处。
 
 子树拉取命令示例：
 
