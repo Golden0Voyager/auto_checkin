@@ -1,61 +1,111 @@
-# auto_checkin — 每日签到统一仓库（私有）
+# auto_checkin
 
-本仓库是本机全部自动签到项目的唯一真源，2026-12-12 由原三个独立仓库
-（dailycheckin / workbuddy-auto-signin / rq-checkin 的 fork）与各本地子项目合并。
+个人自用的多平台每日签到自动化合集：每天自动领取各家 AI 平台的免费额度，回到账本核对才算数。
 
-## 目录
+几乎每家 AI 工具都在按天送额度（积分、Credits、Token 福利），手动点一遍要花十几分钟，还容易断签。把这件事交给脚本之后，真正的难点不是「怎么点」，而是「平台不发通知、CI 全绿的情况下，怎么知道额度今天到底有没有到账」——本仓库每个子项目都按这个思路写的：领取后回读服务端状态/账单确认，不轻信接口回执。
 
-| 目录 | 内容 |
-|---|---|
-| `dailycheckin/` | 云端多平台签到（GitHub Actions），原 fork 含 ModelBest 等插件 |
-| `workbuddy-auto-signin/` | WorkBuddy 国内版 + AI 国际版签到 |
-| `rq-checkin/` | RQrun 签到 |
-| `trae-daily-signin/` `minimax-daily-signin/` `raccoon-daily/` `doubao-daily-signin/` `ima-daily-signin/` | 各平台本机签到 |
-| `autoclaw-daily/` `mobileclaw-daily/` `codearts-daily/` `qoder-daily/` | 新接入/暂停项目（Qoder 已暂停） |
-| `artist-daily/` | 当代艺术日报输出 |
+运行方式有两套：本机 macOS **launchd** 定时任务，和 **GitHub Actions** 云端定时任务（不需要电脑开机）。
 
-## 铁律
+## 项目一览
 
-- **凭据永不入库**：`.gitignore` 已排除全部 credentials/config/token/state 文件
-  与日志、`.venv`、`.backups`。提交前自查：
+| 子项目 | 平台 | 运行方式 | 排程（北京时间） | 状态 |
+|---|---|---|---|---|
+| [`dailycheckin/`](dailycheckin/) | 多平台聚合插件（阿里云盘、Bilibili、什么值得买、有道、魔搭、Meoo、ima、灵犀、扣子、面壁 ModelBest） | GitHub Actions | 00:23 / 08:30 / 12:30 | ✅ 运行中 |
+| [`workbuddy-auto-signin/`](workbuddy-auto-signin/) | WorkBuddy 国内版 | 本机 launchd | 每日 7 趟 | ✅ 运行中 |
+| 同上（AI 版） | WorkBuddy 国际版（workbuddy.ai） | 本机 launchd | 10:08 / 21:30 | ✅ 运行中 |
+| [`rq-checkin/`](rq-checkin/) | RQrun | GitHub Actions（经 dailycheckin workflow） | 08:10 / 12:10 / 20:10 / 23:10 | ✅ 运行中 |
+| [`trae-daily-signin/`](trae-daily-signin/) | TRAE CN | 本机 launchd | 07:30 / 21:30 | ✅ 运行中 |
+| [`minimax-daily-signin/`](minimax-daily-signin/) | MiniMax Code | 本机 launchd | 10:05 | ✅ 运行中 |
+| [`raccoon-daily/`](raccoon-daily/) | 商汤小浣熊 | 本机 launchd | 10:05 / 14:05 / 22:05 | ⚠️ 半自动（滑块验证码需人工，脚本负责检测、提醒与到账复核） |
+| [`doubao-daily-signin/`](doubao-daily-signin/) | 豆包电脑版 | 本机 launchd | 10:10 / 21:20 | ✅ 运行中 |
+| [`autoclaw-daily/`](autoclaw-daily/) | 智谱 AutoClaw | 本机 launchd | 10:07 / 21:45 | ✅ 运行中 |
+| [`mobileclaw-daily/`](mobileclaw-daily/) | 移动云 MobileClaw | 本机 launchd | 10:12 / 21:55 | ✅ 运行中 |
+| [`codearts-daily/`](codearts-daily/) | 华为云 CodeArts | 本机 launchd | 10:17 / 21:35 | ✅ 运行中 |
+| [`ima-daily-signin/`](ima-daily-signin/) | 腾讯 ima | 本机备用工具（日常已上云） | — | 🔧 凭证恢复用 |
+| [`qoder-daily/`](qoder-daily/) | Qoder CN / 国际版 | 本机 launchd（已停用） | — | ⏸️ 活动下线，代码保留 |
+| [`artist-daily/`](artist-daily/) | 当代艺术日报（非签到） | — | 每日生成 | 📝 输出归档 |
+
+## 两套运行体系
+
+### 本机（macOS launchd）
+
+每个子项目都是自包含的单文件夹：主脚本 + `run-signin.sh` 入口 + 安装/卸载脚本。
+安装即注册系统定时任务（含登录补跑），日志统一落在 `~/Library/Logs/<任务名>/`，
+输出单行 JSON 结果（`CLAIMED` / `ALREADY` / `NEED_*` / `ERROR` + `needs_attention`）。
+
+```bash
+cd ~/Code/auto_checkin/<子项目>
+bash install-launchd.sh   # 注册定时任务
+bash run-signin.sh        # 立即跑一次看输出
+bash uninstall-launchd.sh # 卸载
+```
+
+### 云端（GitHub Actions）
+
+根目录两个 workflow 直接运行 `dailycheckin/` 子目录的代码（`working-directory: dailycheckin`）：
+
+- `.github/workflows/daily-checkin.yml` — 多平台签到，每天三趟
+- `.github/workflows/rq-checkin.yml` — RQrun 签到，每天四趟
+
+凭据放在仓库 Secret（`DAILYCHECKIN_CONFIG` / `RQ_COOKIE`），运行时落地为配置文件，
+跑完即删除。推本仓库即更新云端，没有镜像步骤。
+
+## 快速开始
+
+环境要求：macOS（本机任务）、Python 3.11+，包管理用 [`uv`](https://github.com/astral-sh/uv)。
+
+1. 克隆后进入你感兴趣的子项目目录；
+2. 按该子项目 `README.md` 完成登录/凭据准备（多数复用本机客户端登录态，只需登录一次）；
+3. 手动跑一次确认输出正常，再安装定时任务。
+
+每个子项目的登录方式、接口协议、排障方法都写在各自的 `README.md` 里。
+
+## 凭据与安全
+
+- **凭据永不入库**：根 `.gitignore` 排除全部 `credentials.json`、`config.json`、
+  token/state 文件、日志、虚拟环境与备份目录；提交前请自查：
   `git diff --cached --name-only | grep -iE 'credentials|config\.json$|token|_state\.json|\.log$'`
-  只应出现脚本名误报（如 `qoder-token.js`）。
-- 本仓库被容器仓库 `/Users/hainingyu/Code` 的 `.gitignore`（`/*/`）忽略，
-  在此目录内直接操作 git 即可，不影响容器仓库。
+  （只应出现脚本名误报，如 `qoder-token.js`）。
+- Cookie / Token 等同于账号，不要提交、不要外发、不要贴到 issue。
+- 多数平台的登录态有有效期（数天到数月不等），失效时各子项目 README 里有重新获取的步骤；
+  脚本只在过期时报错提醒，不会尝试绕过登录或验证码。
 
-## 云端运行（GitHub Actions）
+## 文档导航
 
-云端定时运行直接由本仓库根目录的 workflows 执行（代码在 `dailycheckin/` 子目录，
-workflow 里以 `working-directory: dailycheckin` 运行）：
-
-- `.github/workflows/daily-checkin.yml` — 每天三趟多平台签到
-- `.github/workflows/rq-checkin.yml` — RQrun 每天四趟
-
-Secret（`DAILYCHECKIN_CONFIG` / `RQ_COOKIE`）存放在本仓库
-（Settings → Secrets → Actions），值与本地 `dailycheckin/config.json` /
-`rq-checkin/config.json` 的凭据保持一致。原独立仓库
-`Golden0Voyager/dailycheckin` 的同名 workflows 已停用，仅作历史归档。
-改完代码推本仓库即更新云端，无需任何镜像步骤。
+- `docs/` — 跨项目运维文档：两份只读巡检提示词修订版（本机任务巡检、云端 Actions 巡检）
+- 各子项目 `README.md` — 该平台的协议、配置、排障全记录（优先看这里）
 
 ## 从上游同步代码
 
-三个子项目的上游关系（2026-12-12 核查）：
-
-- `dailycheckin/` 上游为 Sitoi/dailycheckin（GitHub 上已不是 fork 关系，
-  2026-07 后基本无更新；本地有 8 个自研插件，上游拉取以子树合并方式进行，
-  共享文件冲突时人工处理）。
-- `workbuddy-auto-signin/` 上游为 88lin/workbuddy-auto-signin（真 fork，活跃维护）；
-  本地 `signin.py` 有大量定制（成长中心/AI 版移植等），子树拉取大概率在
-  `signin.py` 冲突，需手工合。
-- `rq-checkin/` 上游为 qianyyu/rq-checkin（原为其 fork，2026-11-18 删除 fork 后
-  代码合并进 dailycheckin 仓库运行；本地代码与上游逐字节一致）。同步：
-  `git subtree pull --prefix=rq-checkin https://github.com/qianyyu/rq-checkin.git main`
-  注意本地有两份拷贝（`rq-checkin/rq_checkin.py` 与云端实际执行的
-  `dailycheckin/rq_checkin.py`），改一处要同步另一处。
-
-子树拉取命令示例：
+三个子项目保留与上游的同步关系，用子树合并（subtree）拉取：
 
 ```bash
 git subtree pull --prefix=dailycheckin https://github.com/Sitoi/dailycheckin.git main
 git subtree pull --prefix=workbuddy-auto-signin https://github.com/88lin/workbuddy-auto-signin.git main
+git subtree pull --prefix=rq-checkin https://github.com/qianyyu/rq-checkin.git main
 ```
+
+本地有大量定制（自研插件、国际版移植等），拉取时共享文件可能冲突，需人工合并。
+
+## 上游与致谢
+
+本仓库的代码基于以下开源项目与公开实现（协议细节见各子项目 README）：
+
+- [Sitoi/dailycheckin](https://github.com/Sitoi/dailycheckin) — 多平台签到插件基座
+- [88lin/workbuddy-auto-signin](https://github.com/88lin/workbuddy-auto-signin) — WorkBuddy / Qoder 签到
+- [qianyyu/rq-checkin](https://github.com/qianyyu/rq-checkin) — RQrun 签到
+- [L0NE-6](https://github.com/L0NE-6) 的系列单文件脚本（CodeArts OAuth 续期、MobileClaw 福利等）
+- [zcvic/token-farm](https://github.com/zcvic/token-farm) — AutoClaw 签到卡协议结论
+- [yuw868349-commits/doubao-checkin](https://github.com/yuw868349-commits/doubao-checkin) — 豆包点击上报前置动作的发现
+- [xmyfun/doubao-checkin](https://github.com/xmyfun/doubao-checkin) — 豆包 CDP 客户端点击方案（历史路线）
+
+## 免责声明
+
+本仓库为个人学习与自动化实践，仅供自己账号使用。所有签到接口均来自对官方客户端行为的观察，
+平台改版可能随时使其失效；使用自动化手段领取权益可能违反各平台服务条款，风险自负。
+不要多账号批量运行，不要将本项目用于任何商业或转售用途。
+
+## 许可证
+
+根目录代码以 MIT 许可证发布（见 `LICENSE`）。子目录中来自上游的代码保留其原许可证
+（各子目录内的 `LICENSE` 文件为准）。
