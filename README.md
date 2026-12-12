@@ -72,7 +72,7 @@ bash uninstall-launchd.sh # 卸载
 
 ## 文档导航
 
-- `docs/` — 跨项目运维文档：两份只读巡检提示词修订版（本机任务巡检、云端 Actions 巡检）
+- `docs/` — 跨项目运维文档：两份只读巡检提示词修订版（本机任务巡检、云端 Actions 巡检）、`agent-commands.md`（给自动化 agent 的部署/签到口令表）
 - 各子项目 `README.md` — 该平台的协议、配置、排障全记录（优先看这里）
 
 ## 从上游同步代码
