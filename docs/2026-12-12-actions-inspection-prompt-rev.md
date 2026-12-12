@@ -10,7 +10,7 @@
 
 ---
 
-只读巡检 Golden0Voyager/auto_checkin 单仓的两个签到 workflow（private，根目录 workflow，代码在 dailycheckin/ 子目录），外加一次魔粒本地只读自检。原 dailycheckin fork 仓库的 workflow 已停用，不要再看它的运行记录。不改文件、不改 Secret、不 dispatch 补跑。本任务每天 09:30，只看最近 3 天。
+只读巡检 Golden0Voyager/auto_checkin 单仓的两个签到 workflow（根目录 workflow，代码在 dailycheckin/ 子目录），外加一次魔粒本地只读自检。原 dailycheckin fork 仓库的 workflow 已停用，不要再看它的运行记录。不改文件、不改 Secret、不 dispatch 补跑。本任务每天 09:30，只看最近 3 天。
 
 ## 监控对象
 
