@@ -11,7 +11,6 @@ ensure_remote() {
 }
 
 ensure_remote dailycheckin-fork https://github.com/Golden0Voyager/dailycheckin.git
-ensure_remote rq-fork https://github.com/Golden0Voyager/rq-checkin.git
 
 push_prefix() {
   local prefix="$1" remote="$2"
@@ -22,5 +21,6 @@ push_prefix() {
 }
 
 push_prefix dailycheckin dailycheckin-fork
-push_prefix rq-checkin rq-fork
+# rq-checkin 的独立仓库已删除（404），其云端执行走 dailycheckin 仓库的
+# rq-checkin.yml workflow（dailycheckin/rq_checkin.py），无需单独镜像。
 echo "done"
