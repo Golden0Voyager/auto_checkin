@@ -23,18 +23,19 @@
 - 本仓库被容器仓库 `/Users/hainingyu/Code` 的 `.gitignore`（`/*/`）忽略，
   在此目录内直接操作 git 即可，不影响容器仓库。
 
-## 云端镜像（保持 Actions 运行）
+## 云端运行（GitHub Actions）
 
-dailycheckin 与 rq-checkin 的云端定时运行在它们各自的 GitHub 仓库。
-本仓库为唯一真源，改动后把对应子目录子树推送到镜像仓库：
+云端定时运行直接由本仓库根目录的 workflows 执行（代码在 `dailycheckin/` 子目录，
+workflow 里以 `working-directory: dailycheckin` 运行）：
 
-```bash
-bash scripts/push-mirrors.sh   # dailycheckin 子树 → Golden0Voyager/dailycheckin
-```
+- `.github/workflows/daily-checkin.yml` — 每天三趟多平台签到
+- `.github/workflows/rq-checkin.yml` — RQrun 每天四趟
 
-首次镜像推送会重写镜像仓库的 main 历史（force-with-lease），之后为子树增量。
-RQ 的云端执行已合并进 dailycheckin 仓库的 workflow，不再有独立镜像仓库。
-workbuddy-auto-signin 无云端运行需求，仅作代码归档。
+Secret（`DAILYCHECKIN_CONFIG` / `RQ_COOKIE`）存放在本仓库
+（Settings → Secrets → Actions），值与本地 `dailycheckin/config.json` /
+`rq-checkin/config.json` 的凭据保持一致。原独立仓库
+`Golden0Voyager/dailycheckin` 的同名 workflows 已停用，仅作历史归档。
+改完代码推本仓库即更新云端，无需任何镜像步骤。
 
 ## 从上游同步代码
 

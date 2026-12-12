@@ -10,7 +10,7 @@
 
 ---
 
-只读巡检 Golden0Voyager/dailycheckin 单仓的两个签到 workflow（public），外加一次魔粒本地只读自检。不改文件、不改 Secret、不 dispatch 补跑。本任务每天 09:30，只看最近 3 天。
+只读巡检 Golden0Voyager/auto_checkin 单仓的两个签到 workflow（private，根目录 workflow，代码在 dailycheckin/ 子目录），外加一次魔粒本地只读自检。原 dailycheckin fork 仓库的 workflow 已停用，不要再看它的运行记录。不改文件、不改 Secret、不 dispatch 补跑。本任务每天 09:30，只看最近 3 天。
 
 ## 监控对象
 
@@ -23,23 +23,23 @@
 ### 1. workflow state（最高优先级）
 
 ```
-gh api repos/Golden0Voyager/dailycheckin/actions/workflows/daily-checkin.yml -q '.state'
-gh api repos/Golden0Voyager/dailycheckin/actions/workflows/rq-checkin.yml -q '.state'
+gh api repos/Golden0Voyager/auto_checkin/actions/workflows/daily-checkin.yml -q '.state'
+gh api repos/Golden0Voyager/auto_checkin/actions/workflows/rq-checkin.yml -q '.state'
 ```
 
-期望 `active`。`disabled_inactivity` / `disabled_manually` → 自愈 `gh api -X PUT repos/Golden0Voyager/dailycheckin/actions/workflows/<file>/enable`，汇报开头高亮「XX workflow 此前被停用，已自动重新启用」。自愈后仍不 dispatch。
+期望 `active`。`disabled_inactivity` / `disabled_manually` → 自愈 `gh api -X PUT repos/Golden0Voyager/auto_checkin/actions/workflows/<file>/enable`，汇报开头高亮「XX workflow 此前被停用，已自动重新启用」。自愈后仍不 dispatch。
 
 ### 2. 最近运行（两个 workflow 分别跑）
 
 ```
-gh api "repos/Golden0Voyager/dailycheckin/actions/workflows/<file>/runs?per_page=10" -q '.workflow_runs[] | [.created_at, .conclusion, .event, .id] | @tsv'
+gh api "repos/Golden0Voyager/auto_checkin/actions/workflows/<file>/runs?per_page=10" -q '.workflow_runs[] | [.created_at, .conclusion, .event, .id] | @tsv'
 ```
 
 `created_at` UTC +8 归日；`conclusion` 为 success / failure / cancelled / null（null=仍在跑，不算失败）。某天任 1 次 success 即当天通过；两个 workflow 独立判当天通过。
 
 ### 3. 失败定位（整天无 success 才读日志）
 
-`gh run view <ID> --repo Golden0Voyager/dailycheckin --log`
+`gh run view <ID> --repo Golden0Voyager/auto_checkin --log`
 
 **daily-checkin 关键字**
 - `第 N 个账号: ❌❌❌❌❌` → 往前找最近「开始执行「站点名」签到」确定站点
