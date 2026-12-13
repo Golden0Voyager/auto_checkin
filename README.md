@@ -10,10 +10,10 @@
 
 | 子项目 | 平台 | 运行方式 | 排程（北京时间） | 状态 |
 |---|---|---|---|---|
-| [`dailycheckin/`](dailycheckin/) | 多平台聚合插件（阿里云盘、Bilibili、什么值得买、有道、魔搭、Meoo、ima、灵犀、扣子、面壁 ModelBest） | GitHub Actions | 00:23 / 08:30 / 12:30 | ✅ 运行中 |
+| [`dailycheckin/`](dailycheckin/) | 多平台聚合插件（阿里云盘、Bilibili、什么值得买、有道、魔搭、Meoo、ima、灵犀、扣子、面壁 ModelBest） | GitHub Actions | 00:24 / 09:24 / 14:24 / 18:24 | ✅ 运行中 |
 | [`workbuddy-auto-signin/`](workbuddy-auto-signin/) | WorkBuddy 国内版 | 本机 launchd | 每日 7 趟 | ✅ 运行中 |
 | 同上（AI 版） | WorkBuddy 国际版（workbuddy.ai） | 本机 launchd | 10:08 / 21:30 | ✅ 运行中 |
-| [`rq-checkin/`](rq-checkin/) | RQrun | GitHub Actions（经 dailycheckin workflow） | 08:10 / 12:10 / 20:10 / 23:10 | ✅ 运行中 |
+| [`rq-checkin/`](rq-checkin/) | RQrun | GitHub Actions（经 dailycheckin workflow） | 08:15 / 12:15 / 20:15 / 23:15 | ✅ 运行中 |
 | [`trae-daily-signin/`](trae-daily-signin/) | TRAE CN | 本机 launchd | 07:30 / 21:30 | ✅ 运行中 |
 | [`minimax-daily-signin/`](minimax-daily-signin/) | MiniMax Code | 本机 launchd | 10:05 | ✅ 运行中 |
 | [`raccoon-daily/`](raccoon-daily/) | 商汤小浣熊 | 本机 launchd | 10:05 / 14:05 / 22:05 | ⚠️ 半自动（滑块验证码需人工，脚本负责检测、提醒与到账复核） |
