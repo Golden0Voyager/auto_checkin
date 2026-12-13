@@ -33,3 +33,5 @@ __pycache__/
 **/.qoder-intl-machine.json
 login_qr.jpg
 login_qr.png
+**/.eastmoney_cookies.txt
+**/.windalice_cookies.txt
