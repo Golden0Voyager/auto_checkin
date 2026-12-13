@@ -87,10 +87,9 @@ class CodeArtsCoreTests(unittest.TestCase):
         self.assertEqual("DESKTOP", calls[0][2]["channel"])
         self.assertEqual("idem-1", calls[0][2]["idempotentKey"])
 
-        module["confirm_one"]({}, benefit_id)
+        module["confirm_one"]({}, campaign["id"])
         self.assertEqual("/v1/ops/confirm", calls[1][1])
-        self.assertEqual({"userBenefitId": "benefit-42"}, calls[1][2])
-        self.assertNotIn("campaignId", calls[1][2])
+        self.assertEqual({"campaignId": 123}, calls[1][2])
 
     def test_claim_response_does_not_require_campaign_id(self):
         module = load_functions(
@@ -105,16 +104,32 @@ class CodeArtsCoreTests(unittest.TestCase):
         self.assertEqual("987", module["claim_one"](
             {}, {"id": 1, "key": "1"}, "idem"))
 
-    def test_confirm_fails_closed_without_user_benefit_id(self):
+    def test_confirm_is_best_effort_by_campaign_id(self):
+        # 2026-12-13 实测：confirm 只认 campaignId；失败不中断，只记录原因。
+        calls = []
+
+        def confirm_one(credential, campaign_id):
+            calls.append(campaign_id)
+            if campaign_id == 2:
+                raise RuntimeError("boom")
+
         module = load_functions(
-            "first_text", "confirm_campaign", "display_title",
-            confirm_one=lambda *args: (_ for _ in ()).throw(
-                AssertionError("confirm must not be called")),
-            TITLE_BY_TYPE={"USER_LOGIN": "用户登录送积分"},
+            "confirm_campaign", confirm_one=confirm_one,
         )
-        with self.assertRaisesRegex(RuntimeError, "缺少 userBenefitId"):
-            module["confirm_campaign"](
-                {}, {"type": "USER_LOGIN", "title": "每日福利"}, {"claimed": True})
+        progress = {}
+        module["confirm_campaign"]({}, {"id": 1}, progress)
+        self.assertEqual([1], calls)
+        self.assertTrue(progress["confirmedRequested"])
+
+        progress2 = {}
+        module["confirm_campaign"]({}, {"id": 2}, progress2)
+        self.assertFalse(progress2["confirmedRequested"])
+        self.assertIn("boom", progress2["confirmError"])
+
+        progress3 = {}
+        module["confirm_campaign"]({}, {"id": None}, progress3)
+        self.assertFalse(progress3["confirmedRequested"])
+        self.assertIn("campaignId", progress3["confirmError"])
 
     def test_v2_ledger_migrates_to_v3(self):
         module = load_functions(

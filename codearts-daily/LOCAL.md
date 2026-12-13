@@ -53,3 +53,14 @@ refresh_token + DPoP 私钥，可自动续期，适合长期无人值守。
   `userBenefitId`，上游的 confirm 路径报 `campaignId 参数无效`，且本地限流
   10 分钟内拒重跑。次日未领取状态的首趟（10:17）为真实领取验证；
   若仍报 campaignId 无效，再按届时 delivery 原始字段排查 payload。
+
+## 2026-12-13 修复：confirm 载荷
+
+- 现象：刷新令牌终态失效（STS5.1806）→ 已重新登录；新凭据下领取卡显示 CLAIMED，
+  但确认请求返回 `campaignId : 参数无效`。
+- 根因：旧实现 confirm 发 `{userBenefitId}`；当前服务端只认 `{campaignId}`
+  （参考实现 dsh-checkin-all 同口径，且 confirm 失败被视为非致命）。
+- 修复：`confirm_one` 改发 `{"campaignId": id}`；`confirm_campaign` 改为尽力而为，
+  失败记录到台账 `confirmError`，不中断本轮，最终以 delivery 回读为准。
+- 验证：实测确认成功（活动 34 → CONFIRMED，额度入账），21 个单测通过，
+  当日实跑输出「今日福利已确认到账」。

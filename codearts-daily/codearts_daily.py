@@ -792,23 +792,35 @@ def claim_one(credential, campaign, idempotent_key):
     return benefit_id
 
 
-def confirm_one(credential, user_benefit_id):
-    """按最新桌面客户端协议确认领取记录。"""
+def confirm_one(credential, campaign_id):
+    """按最新服务端协议确认领取记录。
+
+    2026-12-13 实测：confirm 只认 campaignId（旧实现的 userBenefitId 备考
+    会被拒为「campaignId : 参数无效」），参考实现 dsh-checkin-all 同口径。
+    """
     return welfare_request(credential, "POST", CONFIRM_PATH,
-                           {"userBenefitId": user_benefit_id})
+                           {"campaignId": campaign_id})
 
 
 def confirm_campaign(credential, campaign, progress):
-    """确认一条已领取记录；缺少 userBenefitId 时拒绝猜测或重放 claim。"""
-    benefit_id = first_text(progress.get("userBenefitId"))
-    if not benefit_id:
-        raise RuntimeError(
-            "%s 已领取但台账缺少 userBenefitId；为避免重复领取，"
-            "本次不重放 claim，也不会用 campaignId 冒充确认 ID"
-            % display_title(campaign))
-    confirm_one(credential, benefit_id)
-    progress["confirmedRequested"] = True
-    return benefit_id
+    """确认一条已领取记录。
+
+    2026-12-13 起改为按 campaignId 确认且尽力而为：参考实现同样忽略
+    confirm 的失败（dsh-checkin-all `catch(() => {})`），因为后面的
+    delivery 回读才是到账判据；这里只记录失败原因，不中断本轮。
+    """
+    campaign_id = campaign.get("id")
+    if campaign_id is None:
+        progress["confirmedRequested"] = False
+        progress["confirmError"] = "活动缺少 campaignId"
+        return
+    try:
+        confirm_one(credential, campaign_id)
+        progress["confirmedRequested"] = True
+        progress.pop("confirmError", None)
+    except Exception as error:  # noqa: BLE001 - 确认失败不阻断，回读会复核
+        progress["confirmedRequested"] = False
+        progress["confirmError"] = str(error)[:200]
 
 
 def do_checkin(credential):
