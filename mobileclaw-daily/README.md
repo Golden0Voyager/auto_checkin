@@ -3,6 +3,12 @@
 每天自动领取移动云 MobileClaw 桌面端的每日 Token 福利（活动 1003），
 领取后回读状态与 Token 余额核对到账。
 
+> [!NOTE]
+> **2026-12-13 已暂停**：凭据是约 2 小时有效的短时 access token，无法自动获取，
+> 每天人工重抄不如直接手动领取。launchd 任务已 bootout + disabled，代码与凭据文件保留。
+> 恢复：`launchctl enable gui/$(id -u)/mobileclaw-daily-signin` 后重新
+> `bash install-launchd.sh`（或直接手动 `bash run-signin.sh`）。
+
 ## 凭据（只需配一次）
 
 本机 MobileClaw 的登录态不在明文文件里，脚本从凭据文件读（权限 0600）：
