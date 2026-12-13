@@ -8,8 +8,8 @@
 
 ## 监控对象
 
-- `daily-checkin.yml`：00:23/08:30/12:30 BJT 三趟，Secret `DAILYCHECKIN_CONFIG`，12 键生效 10 个（Bilibili、什么值得买、阿里云盘、有道、魔搭魔粒、Meoo、ima、灵犀、扣子 COZE、面壁 MODELBEST）；BAIDUWP/NEWAPI 占位符被过滤属正常。豆包本机执行，不提不查。
-- `rq-checkin.yml`：08:10/12:10/20:10/23:10 BJT 四趟，Secret `RQ_COOKIE`，ddddocr 识别。独立仓已删属正常，别建议重建。
+- `daily-checkin.yml`：00:24/09:24/14:24/18:24 BJT 四趟，Secret `DAILYCHECKIN_CONFIG`，12 键生效 10 个（Bilibili、什么值得买、阿里云盘、有道、魔搭魔粒、Meoo、ima、灵犀、扣子 COZE、面壁 MODELBEST）；BAIDUWP/NEWAPI 占位符被过滤属正常。豆包本机执行，不提不查。
+- `rq-checkin.yml`：08:15/12:15/20:15/23:15 BJT 四趟，Secret `RQ_COOKIE`，ddddocr 识别。独立仓已删属正常，别建议重建。
 - 调度延迟：best-effort 实测 5–8h 且变长；rq 晚槽常落次日凌晨，早间巡检时 rq 通常当天已签。
 
 ## 步骤
@@ -77,7 +77,7 @@ print(Modelscope(d['MODELSCOPE'][0]).check_only())
 ### 5. RQ 连续天数与调度延迟
 
 RQ：取最近 success 日志 JSON 的 streak/total_days（nickname=`***` 正常）；比基线回落=断签，88 天周期清零信号。基线：2026-12-12 streak=49/total=56。
-延迟：早间槽 `created_at − 前一日 16:23 UTC`，近 3 天写「调度延迟 X h（趋势）」；5–8h 正常，>10h 提示调度积压。
+延迟：早间槽 `created_at − 前一日 16:24 UTC`，近 3 天写「调度延迟 X h（趋势）」；5–8h 正常，>10h 提示调度积压。
 
 ## 汇报格式（≤10 行）
 
