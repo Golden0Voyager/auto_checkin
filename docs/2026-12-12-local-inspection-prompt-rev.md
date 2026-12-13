@@ -1,6 +1,6 @@
 # WorkBuddy 本机签到巡检提示词（修订版，2026-12-12）
 
-> 用途：粘贴到 WorkBuddy 自动化巡检任务。相对旧版：删 Qoder（已暂停）、Raccoon 按 12-09 新模型、豆包与 CodeArts 恢复检查；2026-12-12 晚补 AutoClaw/MobileClaw/WorkBuddy AI 三个新任务，表格 9 行。
+> 用途：粘贴到 WorkBuddy 自动化巡检任务。相对旧版：删 Qoder（已暂停）、Raccoon 按 12-09 新模型、豆包与 CodeArts 恢复检查；2026-12-12 晚补 AutoClaw/MobileClaw/WorkBuddy AI；2026-12-13 暂停 MobileClaw（表格 8 行）。
 
 ---
 
@@ -20,7 +20,7 @@ stat -f "%Sm" -t "%Y-%m-%d %H:%M" <日志> ; tail -n 4 <日志> ; wc -c <err日�
 - ima、WPS 灵犀已上云（09:30 巡检负责），本机无 launchd：不报漏配、不建议补装。
 - Qoder（`qoder-daily-credits`）2026-12-12 因 CN+Intl 活动下线已暂停（disabled）：不检查、不报警、不建议恢复（恢复见 `workbuddy-auto-signin/README.md` 备注）。
 - MobileClaw（`mobileclaw-daily-signin`）2026-12-13 暂停（disabled，短时令牌无法自动获取）：不检查、不报警、不建议恢复（恢复见 `mobileclaw-daily/README.md` 备注）。
-- 豆包、CodeArts 已于 2026-12-12 恢复上线，照常检查（见各节）。AutoClaw、MobileClaw、WorkBuddy AI 版同日新上线（见第 7–9 节），照常检查，前两天首跑结果不稳时按原文展开 report。
+- 豆包、CodeArts 已于 2026-12-12 恢复上线，照常检查（见各节）。AutoClaw、WorkBuddy AI 版同日新上线（见第 7–8 节），照常检查，前两天首跑结果不稳时按原文展开 report。
 
 ### 1. MiniMax `minimax-daily-signin` 10:05 · `~/Library/Logs/MiniMaxDailySignin/out.log`
 
@@ -59,16 +59,12 @@ stat -f "%Sm" -t "%Y-%m-%d %H:%M" <日志> ; tail -n 4 <日志> ; wc -c <err日�
 
 智谱 AutoClaw 每日 300 积分，读桌面客户端加密凭据自动续期。正常 CLAIMED/ALREADY，报 `amount`、`streak_days`。CLAIM_PENDING → 等下趟复查，禁判失败。NO_CARD/NO_GRANT → 本区无签到，短句带过。NEED_RELOGIN → 「打开 AutoClaw 桌面端重新登录」（脚本会自动刷新，巡检禁执行验证）。
 
-### 9. MobileClaw `mobileclaw-daily-signin` 10:12/21:55 · `~/Library/Logs/MobileClawDailySignin/out.log`
-
-移动云每日 Token 福利。正常 CLAIMED/ALREADY，报 `credits`（余额）。CLAIM_PENDING → 等下趟复查。NEED_REALNAME → 实名问题，动作写「完成移动云实名认证」。NEED_RELOGIN → 动作「从 MobileClaw 开发者工具重新复制 Authorization/Cookie 按 README 写入 .mobileclaw_state.json」，巡检禁代抄、禁打印。
-
 ## 输出（≤15 行）
 
-9 行表，顺序：MiniMax、WorkBuddy、Raccoon、TRAE CN、豆包、CodeArts、WorkBuddy AI、AutoClaw、MobileClaw。列：任务｜今日状态｜结果｜连续/累计｜需要的动作。
+8 行表，顺序：MiniMax、WorkBuddy、Raccoon、TRAE CN、豆包、CodeArts、WorkBuddy AI、AutoClaw。列：任务｜今日状态｜结果｜连续/累计｜需要的动作。
 
 - 今日状态仅：`已跑（最后 HH:MM）`/`今日未运行`/`未加载`。日志不存在 →「日志缺失，可能从未运行成功」并摘要 err。
-- 连续/累计：MiniMax `第N天/M分`；WorkBuddy 与 WorkBuddy AI 写 streak+累计（分开写、禁混报）；Raccoon `—`（可带 token_days_left）；TRAE `余额M点`；豆包连续+累计额度；AutoClaw 连续天数；MobileClaw `余额N`；CodeArts `—`。
+- 连续/累计：MiniMax `第N天/M分`；WorkBuddy 与 WorkBuddy AI 写 streak+累计（分开写、禁混报）；Raccoon `—`（可带 token_days_left）；TRAE `余额M点`；豆包连续+累计额度；AutoClaw 连续天数；CodeArts `—`。
 - 每格 ≤25 字；无动作写「无」。
 
 ## 约束
