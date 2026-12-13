@@ -19,6 +19,7 @@ stat -f "%Sm" -t "%Y-%m-%d %H:%M" <日志> ; tail -n 4 <日志> ; wc -c <err日�
 
 - ima、WPS 灵犀已上云（09:30 巡检负责），本机无 launchd：不报漏配、不建议补装。
 - Qoder（`qoder-daily-credits`）2026-12-12 因 CN+Intl 活动下线已暂停（disabled）：不检查、不报警、不建议恢复（恢复见 `workbuddy-auto-signin/README.md` 备注）。
+- MobileClaw（`mobileclaw-daily-signin`）2026-12-13 暂停（disabled，短时令牌无法自动获取）：不检查、不报警、不建议恢复（恢复见 `mobileclaw-daily/README.md` 备注）。
 - 豆包、CodeArts 已于 2026-12-12 恢复上线，照常检查（见各节）。AutoClaw、MobileClaw、WorkBuddy AI 版同日新上线（见第 7–9 节），照常检查，前两天首跑结果不稳时按原文展开 report。
 
 ### 1. MiniMax `minimax-daily-signin` 10:05 · `~/Library/Logs/MiniMaxDailySignin/out.log`
