@@ -52,23 +52,44 @@ print(start.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 PY
 )"
 if [ -z "$SINCE" ]; then
-  SINCE="$(date -u -v-8H +%Y-%m-%dT00:00:00Z 2>/dev/null || date -u +%Y-%m-%dT00:00:00Z)"
+  # 退化路径：仍是「北京今天 00:00」= 前一日 16:00Z（-16H 在全时段都成立）
+  SINCE="$(date -u -v-16H +%Y-%m-%dT16:00:00Z 2>/dev/null || date -u +%Y-%m-%dT00:00:00Z)"
 fi
 
-# 返回 0 表示北京时间今天已有成功运行
+# gh 调用统一加硬超时：代理黑洞时 Go 的 HTTP client 可能长时间不返回，
+# 而 launchd 不会并发再起一个，卡死等于兜底静默死亡。
+GH_TIMEOUT="${WATCHDOG_GH_TIMEOUT:-60}"
+PERL_BIN="$(command -v perl 2>/dev/null || true)"
+gh_run() {
+  if [ -n "$PERL_BIN" ]; then
+    "$PERL_BIN" -e 'alarm shift; exec @ARGV' "$GH_TIMEOUT" "$GH" "$@"
+  else
+    "$GH" "$@"
+  fi
+}
+
+# 返回 0 表示北京时间今天已有成功「或仍在跑」的运行
+# 在途 run 必须算覆盖：dispatch 后 run 需数分钟才 concluded，
+# 否则登录补跑/唤醒补跑/相邻槽位会重复 dispatch。
 covered() {
   local file="$1" out=""
   for _ in 1 2 3; do
-    out="$("$GH" api "repos/$REPO/actions/workflows/$file/runs?per_page=10" \
-      --jq "[.workflow_runs[] | select(.created_at >= \"$SINCE\" and .conclusion == \"success\")] | length" 2>/dev/null)" && break
+    out="$(gh_run api "repos/$REPO/actions/workflows/$file/runs?per_page=10" \
+      --jq "[.workflow_runs[] | select(.created_at >= \"$SINCE\" and ((.conclusion == \"success\") or (.status != \"completed\")))] | length" 2>/dev/null)" && break
     sleep 5
   done
   [ "${out:-0}" -gt 0 ] 2>/dev/null
 }
 
-# 一次 dispatch 尝试
+# 一次 dispatch 尝试；返回码与最后一行错误留给告警正文
+DISPATCH_RC=0
+DISPATCH_ERR=""
 dispatch_once() {
-  "$GH" workflow run "$1" -R "$REPO" --ref main >/dev/null 2>&1
+  local out rc
+  out="$(gh_run workflow run "$1" -R "$REPO" --ref main 2>&1)"; rc=$?
+  DISPATCH_RC="$rc"
+  DISPATCH_ERR="$(printf '%s' "$out" | tail -1 | tr -d '"\\' | cut -c1-160)"
+  return "$rc"
 }
 
 # 第 n 次失败后等待的秒数；超出列表长度时沿用最后一项
@@ -83,10 +104,12 @@ backoff_for() {
 
 # $1 标题 $2 正文。URL 只进进程内变量，绝不打印。
 # WATCHDOG_NOTIFY=0 时只跳过推送（自测/单测用），不影响 dispatch 逻辑。
+# 推送本身不走代理：api.day.app 境内可直连，跟着死代理一起挂会自伤。
 bark_push() {
-  local title="$1" body="$2"
+  local title="$1" body="$2" rc
   [ "${WATCHDOG_NOTIFY:-1}" = "0" ] && return 0
-  BARK_URL_VAL="${WATCHDOG_BARK_URL:-}" python3 - "$CONFIG" "$title" "$body" <<'PY'
+  env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
+      BARK_URL_VAL="${WATCHDOG_BARK_URL:-}" python3 - "$CONFIG" "$title" "$body" <<'PY'
 import json, os, sys, urllib.request
 
 cfg, title, body = sys.argv[1:4]
@@ -109,9 +132,16 @@ req = urllib.request.Request(
 )
 try:
     urllib.request.urlopen(req, timeout=15)
-except Exception as e:  # 推送失败只写 stderr，不影响签到兜底
-    print("bark push failed:", e, file=sys.stderr)
+except Exception as e:  # 只报异常类型：异常消息可能带出 URL 尾部 device key
+    print("bark push failed: %s" % type(e).__name__, file=sys.stderr)
+    sys.exit(3)
 PY
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    # 告警自身失败必须进 stdout（out.log），否则这一轮等于什么都没发生
+    printf '{"time":"%s","watchdog":"alert","alert":"failed","rc":%s}\n' "$(now)" "$rc"
+  fi
+  return 0
 }
 
 failures=""
@@ -152,8 +182,9 @@ for pair in "daily-checkin.yml daily" "rq-checkin.yml rq"; do
   elif [ "$after_retry" = "1" ]; then
     printf '{"time":"%s","watchdog":"%s","covered":false,"dispatched":false,"covered_after_retry":true,"attempts":%s}\n' "$(now)" "$name" "$attempts"
   else
-    printf '{"time":"%s","watchdog":"%s","covered":false,"dispatched":false,"attempts":%s,"error":"dispatch failed"}\n' "$(now)" "$name" "$attempts"
-    failures="$failures ${name}(attempts=${attempts})"
+    printf '{"time":"%s","watchdog":"%s","covered":false,"dispatched":false,"attempts":%s,"rc":%s,"error":"dispatch failed","detail":"%s"}\n' \
+      "$(now)" "$name" "$attempts" "$DISPATCH_RC" "$DISPATCH_ERR"
+    failures="$failures ${name}(attempts=${attempts}, rc=${DISPATCH_RC}${DISPATCH_ERR:+: ${DISPATCH_ERR}})"
   fi
 done
 
