@@ -8,7 +8,7 @@
 
 ## 监控对象
 
-- `daily-checkin.yml`：00:24/09:24/14:24/18:24 BJT 四趟，Secret `DAILYCHECKIN_CONFIG`，12 键生效 10 个（Bilibili、什么值得买、阿里云盘、有道、魔搭魔粒、Meoo、ima、灵犀、扣子 COZE、面壁 MODELBEST）；BAIDUWP/NEWAPI 占位符被过滤属正常。豆包本机执行，不提不查。
+- `daily-checkin.yml`：00:24/09:24/14:24/18:24 BJT 四趟，Secret `DAILYCHECKIN_CONFIG`，13 键生效 11 个（Bilibili、什么值得买、阿里云盘、有道、魔搭魔粒、Meoo、ima、灵犀、扣子 COZE、面壁 MODELBEST、东方财富妙想 EASTMONEY）；BAIDUWP/NEWAPI 占位符被过滤属正常。豆包本机执行，不提不查。
 - `rq-checkin.yml`：08:15/12:15/20:15/23:15 BJT 四趟，Secret `RQ_COOKIE`，ddddocr 识别。独立仓已删属正常，别建议重建。
 - 调度延迟：best-effort 实测 5–8h 且变长；rq 晚槽常落次日凌晨，早间巡检时 rq 通常当天已签。
 
@@ -40,6 +40,7 @@ gh api "repos/Golden0Voyager/auto_checkin/actions/workflows/<file>/runs?per_page
 - `token 过期`→阿里云盘 refresh；`签到功能未启用`/`Cookie 可能过期`→站点或凭据异常。
 - Meoo 异常词（NEED_LOGIN/登录态已失效/非JSON/接口失败/缺少cookie）按站点段定位；`ConnectionResetError` 等瞬断→等下趟，禁判登录失效。
 - 面壁：401→map_token 失效（约 7 天），动作「重取 map_token 更新 Secret」；复查未翻转→等下趟，禁补跑。
+- 东方财富：401/403 且段为东方财富妙想积分→ct/ut 登录态失效，动作「重新导出东方财富 Cookie 更新 Secret」；登录奖励+MCP登录奖励各 100/天，流水核对为准。
 - 什么值得买：`Exceeded 30 redirects.`→已知插件 bug（硬编码 Host 死循环），与 Cookie 无关，看修复是否已 push。
 - ima：刷新失败→扫码重授权；`refreshToken 已被服务端轮换`→新 token 写回 Secret（设计取舍）；业务拒绝贴 code/msg；无「今日」条目→改版人工核对；状态异常→未知码。
 - 灵犀：`签到被拒`→机房 IP 风控（动作「改回本机/住宅代理」，禁写 Cookie 失效）；`签到请求失败`→网络等下趟；UNCONFIRMED/未翻转→等下趟，禁补跑/重领；状态异常→不发 POST；面板异常/无任务→改版或下线；401/403→wps_sid 失效。
