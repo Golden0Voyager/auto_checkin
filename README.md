@@ -54,6 +54,17 @@ bash uninstall-launchd.sh # 卸载
 凭据放在仓库 Secret（`DAILYCHECKIN_CONFIG` / `RQ_COOKIE`），运行时落地为配置文件，
 跑完即删除。推本仓库即更新云端，没有镜像步骤。
 
+调度兜底与状态监测（均在 `scripts/`，只读 + 必要时 dispatch）：
+
+```bash
+bash scripts/install-watchdog-launchd.sh      # 兜底：09:45/13:30/21:45/23:40，今天没跑就补
+bash scripts/install-cloud-status-launchd.sh  # 监测：10:05/13:35/15:15/21:05/23:55，只记录+告警
+bash scripts/check-cloud-status.sh            # 立即查一次（写 ~/Library/Logs/AutoCheckinWatchdog/cloud-status.log）
+```
+
+`~/Library/Logs/AutoCheckinWatchdog/cloud-status.log` 每行是 `{"time":…,"daily":N,"rq":N,"schedule":N}`：
+前两个是当天「成功或在途」的运行数，`schedule` 是本仓 GitHub 定时触发次数（恢复即 ≥1，会推一次 Bark）。
+
 ## 快速开始
 
 环境要求：macOS（本机任务）、Python 3.11+，包管理用 [`uv`](https://github.com/astral-sh/uv)。
