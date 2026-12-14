@@ -50,8 +50,8 @@ cd ~/Code/auto_checkin
 git push   # 改完代码推总仓库即更新云端，无需任何镜像步骤
 
 # 手动触发一次并看结果
-gh workflow run daily-checkin.yml -R Golden0Voyager/auto_checkin --ref main
-gh workflow run rq-checkin.yml -R Golden0Voyager/auto_checkin --ref main
+gh workflow run daily-checkin-v2.yml -R Golden0Voyager/auto_checkin --ref main
+gh workflow run rq-checkin-v2.yml -R Golden0Voyager/auto_checkin --ref main
 gh run list -R Golden0Voyager/auto_checkin -L 5
 
 # 本地调试跑一遍多平台签到（需 dailycheckin/config.json 已就位，不要打印其内容）
