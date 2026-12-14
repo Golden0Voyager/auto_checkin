@@ -5,7 +5,9 @@ name: RQ Check-in
 # 凭据：Secrets.RQ_COOKIE = RQWEBSESSID=<值>，从浏览器登录 www.rq.run 后取。
 # 验证码：ddddocr 本地识别，纯 Python，无需人工干预。
 # 依赖独立于主签到：requirements-rq.txt，不与 dailycheckin 主 workflow 混装。
-# 2026-12-13: schedule 在本仓库未注册（31h 零落地），此处触碰以强制重新解析。
+# 2026-12-14: 本仓库 schedule 至今 0 落地（触碰 + disable/enable 均无效），
+# 故换文件名/换 workflow ID 重新注册：rq-checkin.yml → rq-checkin-v2.yml。
+# 改回旧名会再次换 ID，请勿随意重命名。
 
 on:
   schedule:

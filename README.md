@@ -44,8 +44,12 @@ bash uninstall-launchd.sh # 卸载
 
 根目录两个 workflow 直接运行 `dailycheckin/` 子目录的代码（`working-directory: dailycheckin`）：
 
-- `.github/workflows/daily-checkin.yml` — 多平台签到，每天三趟
-- `.github/workflows/rq-checkin.yml` — RQrun 签到，每天四趟
+- `.github/workflows/daily-checkin-v2.yml` — 多平台签到，每天四趟（00:24/09:24/14:24/18:24 BJT）
+- `.github/workflows/rq-checkin-v2.yml` — RQrun 签到，每天四趟（08:15/12:15/20:15/23:15 BJT）
+
+> 两个 workflow 于 2026-12-14 由 `*-checkin.yml` 改名为 `*-v2.yml`：本仓 GitHub `schedule`
+> 一直未注册（探针、触碰、disable/enable 均无效），换文件名即换 workflow ID 重新注册。
+> 显示名未变，run 列表与巡检判读不受影响；**不要再随意重命名**。
 
 凭据放在仓库 Secret（`DAILYCHECKIN_CONFIG` / `RQ_COOKIE`），运行时落地为配置文件，
 跑完即删除。推本仓库即更新云端，没有镜像步骤。
