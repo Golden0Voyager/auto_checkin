@@ -3,7 +3,9 @@ name: Daily Check-in
 # 从本机 launchd 迁移而来的每日签到（2026-10-28）。
 # 2026-12-12 起由 auto_checkin 总仓库根目录直接运行（代码在 dailycheckin/ 子目录），
 # 不再经子仓库镜像；dailycheckin fork 仓库的同名 workflow 已停用。
-# 2026-12-13: schedule 在本仓库未注册（31h 零落地），此处触碰以强制重新解析。
+# 2026-12-14: 本仓库 schedule 至今 0 落地（触碰 + disable/enable 均无效），
+# 故换文件名/换 workflow ID 重新注册：daily-checkin.yml → daily-checkin-v2.yml。
+# 改回旧名会再次换 ID，请勿随意重命名。
 
 on:
   schedule:
