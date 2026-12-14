@@ -8,8 +8,8 @@
 
 ## 监控对象
 
-- `daily-checkin.yml`：00:24/09:24/14:24/18:24 BJT 四趟，Secret `DAILYCHECKIN_CONFIG`，13 键生效 11 个（Bilibili、什么值得买、阿里云盘、有道、魔搭魔粒、Meoo、ima、灵犀、扣子 COZE、面壁 MODELBEST、东方财富妙想 EASTMONEY）；BAIDUWP/NEWAPI 占位符被过滤属正常。豆包本机执行，不提不查。
-- `rq-checkin.yml`：08:15/12:15/20:15/23:15 BJT 四趟，Secret `RQ_COOKIE`，ddddocr 识别。独立仓已删属正常，别建议重建。
+- `daily-checkin-v2.yml`（2026-12-14 由 daily-checkin.yml 改名，换 workflow ID 重新注册）：00:24/09:24/14:24/18:24 BJT 四趟，Secret `DAILYCHECKIN_CONFIG`，13 键生效 11 个（Bilibili、什么值得买、阿里云盘、有道、魔搭魔粒、Meoo、ima、灵犀、扣子 COZE、面壁 MODELBEST、东方财富妙想 EASTMONEY）；BAIDUWP/NEWAPI 占位符被过滤属正常。豆包本机执行，不提不查。
+- `rq-checkin-v2.yml`（2026-12-14 由 rq-checkin.yml 改名，同上）：08:15/12:15/20:15/23:15 BJT 四趟，Secret `RQ_COOKIE`，ddddocr 识别。独立仓已删属正常，别建议重建。
 - 调度延迟：best-effort 实测 5–8h 且变长；rq 晚槽常落次日凌晨，早间巡检时 rq 通常当天已签。
 
 ## 步骤
@@ -17,8 +17,8 @@
 ### 1. workflow state（最高优先级）
 
 ```
-gh api repos/Golden0Voyager/auto_checkin/actions/workflows/daily-checkin.yml -q '.state'
-gh api repos/Golden0Voyager/auto_checkin/actions/workflows/rq-checkin.yml -q '.state'
+gh api repos/Golden0Voyager/auto_checkin/actions/workflows/daily-checkin-v2.yml -q '.state'
+gh api repos/Golden0Voyager/auto_checkin/actions/workflows/rq-checkin-v2.yml -q '.state'
 ```
 
 期望 `active`；`disabled_*` → 自愈 PUT 同路径 `/enable` 并在汇报开头高亮；自愈后仍不 dispatch。
