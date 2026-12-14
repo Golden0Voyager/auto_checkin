@@ -145,7 +145,7 @@ PY
 }
 
 failures=""
-for pair in "daily-checkin.yml daily" "rq-checkin.yml rq"; do
+for pair in "daily-checkin-v2.yml daily" "rq-checkin-v2.yml rq"; do
   # shellcheck disable=SC2086
   set -- $pair
   file="$1"; name="$2"
