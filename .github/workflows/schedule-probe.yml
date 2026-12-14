@@ -1,0 +1,35 @@
+name: Schedule Probe
+
+# 临时探针（2026-12-14 建，用完即删）。
+#
+# 存在的唯一目的：判定本仓究竟是「cron 没注册」还是「我们的签到 workflow 有问题」。
+# 它只做一件事——被 schedule 触发时打一行时间戳，不碰任何凭据、不推通知。
+#
+# 判读：
+#   * 出现 event=schedule 的 run → cron 注册正常，问题在签到 workflow 自身，方向要改。
+#   * 40-60 分钟内一条 schedule 都没有 → 整个仓库的 cron 注册失效，走支持工单。
+#
+# 删除方式：直接 git rm 本文件（会重新注册/注销，属预期）。
+
+on:
+  schedule:
+    # 每 10 分钟一次：给足触发机会，同时不至于刷爆额度（本仓是 public，Actions 不计量免费额度）。
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: schedule-probe
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Stamp
+        run: |
+          echo "event=${GITHUB_EVENT_NAME}"
+          echo "at=$(date -u +%FT%TZ)"
+          echo "run_id=${GITHUB_RUN_ID} attempt=${GITHUB_RUN_ATTEMPT}"
