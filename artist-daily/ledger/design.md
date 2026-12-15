@@ -17,4 +17,6 @@
 2026-12-10 | 纳塔莉亚·特里安塔菲利 | Natalia Triantafylli | 产品与家具/数字与交互，以「摄影测量+3D打印」保存手工误差，手塑泥胎→手机扫描→PLA打印→与原件拼合，连接件不加遮掩转为装饰语言，代表作 Rosette Chandelier / Agora Coffee Table / Green Mirror，个展 Under the Libra Sun @ Villa Paula Miami | OK
 2026-12-11 | 格罗托浴场 | Grotto Baths | 建筑/公共浴场，Antoinette Marie Johnson（Cohere）+ Stokes Architecture + Design 联合设计，以「感官建筑」为核心方法论，将巴西现代主义几何瓷砖、中欧 Aufguss 仪式、南佛罗里达在地材料（回收建材/珊瑚岩质感/本地植被）缝合为可「闭上眼睛体验」的空间，7,500 sq ft，12-07 于迈阿密 Wynwood 开放 | OK
 2026-12-12 | JINS×贾斯珀·莫里森钛金属镜框 | JINS × Jasper Morrison | 产品与家具，以「Super Normal」哲学将钛金属眼镜细节压缩至 0.1 mm 级——0.8 mm 前框、一体式无螺丝铰链、柔性空气鼻托，四种基本框形覆盖面部几何，在 $300 含镜片的定价下以「减法」完成可穿戴产品的精度实验 | OK
+2026-12-13 | 阿曼植物园 | Oman Botanic Garden | 建筑与空间/公共设计，Grimshaw + Arup + Haley Sharpe Design，496 公顷，8 个原生植被带（6 户外 + 2 封闭穹顶），1,457 种原生植物（80 种阿曼特有），以「景观优先、选择性封闭」为核心原则，两座新月形生物气候穹顶追随山脊线反向生成，4 座设施获 LEED Platinum，11,000+ 太阳能板，灌溉用水 100% 再生，22 年周期，12-10 公众开放 | OK
+2026-12-14 | Ojala 包装设计 | Ojalá | 平面与品牌/包装系统，蒙特利尔 Wedge（Justin Lortie + Sarah Di Domenico）为墨西哥冷冻食品品牌 Ojalá 打造，将瓦哈卡第三代手绘标牌匠人 Giovanni Bautista（Rótulos Bautista，1983 年创立）置于包装最终决策者位置，以「手工的不可控」对抗 CPG 冷柜的算法调性板，混合字体系统（Sign Painter + House Movements / Lota Grotesque / Typograph Pro）+ 每款产品独立底色 + 侧栏堆叠系统，五条可迁移方法 | OK
 
