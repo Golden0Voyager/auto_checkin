@@ -22,3 +22,5 @@
 2026-12-11 | 林天苗 | Lin Tianmiao | 织物/装置/雕塑，以编织、缝纫、刺绣与发丝探索身体经验与心理感受的视觉外化，中国1961年生（山西），纽约-北京双城工作，M+希格收藏，个展包括PSA「没什么好玩的！」（2025-2026）、Rockbund「体.统」（2018）、Asia Society「Bound/Unbound」（2012-2013） | OK
 2026-12-11 | 王功新 | Wang Gongxin | 录像/动态雕塑/装置，中国最早以流动影像创作的艺术家之一，1960年生（北京），纽约-北京双城工作，1998年与林天苗共创藏酷新媒体艺术空间（1999-2003），个展包括NGV Melbourne「Video Artist」（2014）、Asia Society「My Sun」（2012） | OK
 2026-12-12 | 西蒙·巴克莱 | Simeon Barclay | 表演/装置/雕塑/影像/声音，以流行文化图像考古重构英国北部阶级与男性气质，1975年生（哈德斯菲尔德），西约克郡工作，Workplace Gallery代理，特纳奖2026得主（《废墟》The Ruin） | OK
+2026-12-13 | Johanna Hedva | Johanna Hedva | 雕塑/装置/影像/写作/声音，以熵与时间为物质材料，韩裔美国1984年生，洛杉矶-纽约双城工作，TINA（伦敦）代理，CARA《Gravity, My / Favorite Enemy》纽约首次机构个展（2026-09-19–12-13） | OK
+2026-12-14 | 雷菲克·阿纳多尔 | Refik Anadol | AI数据艺术/沉浸式装置/公共投影映射，以大规模机构档案（NASA/JPL、MoMA、Google量子计算）训练GAN与扩散模型，土耳其裔美国1985年生，洛杉矶工作，Refik Anadol Studio 创始人、Dataland 联合创始人，MoMA 首件生成式 AI 永久收藏《Unsupervised》创作者，Centre Pompidou Hanwha《机器记忆：宇宙》个展（2026-12-12） | OK
