@@ -1,10 +1,10 @@
 #!/bin/bash
 # 云端签到状态监测（只读）：记录 daily/rq 当天是否已有成功运行，以及 schedule 是否恢复。
 #
-# 设计目的：GitHub 对本仓的 schedule 一直未注册（2026-12-13 起），
-# 期间靠本机看门狗 dispatch 兜底。本脚本只回答两个问题：
+# 设计目的：GitHub 对本仓的 schedule 曾长期未注册（2026-12-13 起，2026-12-15 恢复），
+# 期间靠本机看门狗 dispatch 兜底；看门狗已于 2026-12-15 卸载，本脚本是唯一的外部观测：
 #   1) 今天两个 workflow 是否已经有成功（或在途）运行；
-#   2) schedule 事件是否终于恢复（0 → ≥1 时推一次 Bark 收尾）。
+#   2) schedule 事件是否恢复（0 → ≥1 时推一次 Bark 收尾）。
 #
 # 用法：bash scripts/check-cloud-status.sh
 # 环境变量：
@@ -127,13 +127,13 @@ if [ "$query_failed" = "0" ]; then
   [ "$daily" -eq 0 ] 2>/dev/null && lacking="$lacking daily"
   [ "$rq" -eq 0 ] 2>/dev/null && lacking="$lacking rq"
   if [ -n "$lacking" ]; then
-    bark_push "云端签到未达" "$(now) BJT：$(echo "${lacking# }" | sed 's/ /、/g') 今天还没有云端运行。看门狗 09:45/13:30/21:45/23:40 会自动补，若连续未达请查 Mac 是否开机、代理是否正常。"
+    bark_push "云端签到未达" "$(now) BJT：$(echo "${lacking# }" | sed 's/ /、/g') 今天还没有云端运行。本机看门狗已于 2026-12-15 卸载，没有自动补跑，请尽快手动触发：gh workflow run <name>-v2.yml -R Golden0Voyager/auto_checkin --ref main。若连续未达请查 Actions 是否被禁用、代理是否正常。"
   fi
 
   # 2) schedule 恢复（0 → ≥1）只报一次
   prev="$(cat "$STATE" 2>/dev/null || echo "")"
   if [ "$sched" -ge 1 ] 2>/dev/null && [ "${prev:-0}" -eq 0 ] 2>/dev/null; then
-    bark_push "schedule 已恢复" "$(now) BJT：本仓 GitHub schedule 终于落地（当日 schedule 运行 $sched 次）。看门狗会自行空转，无需操作。"
+    bark_push "schedule 已恢复" "$(now) BJT：本仓 GitHub schedule 终于落地（当日 schedule 运行 $sched 次）。无需操作。"
   fi
   printf '%s' "$sched" > "$STATE"
 fi
