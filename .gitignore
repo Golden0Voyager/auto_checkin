@@ -10,8 +10,8 @@ __pycache__/
 # 日志
 *.log
 
-# artist-daily 每日生成产物（不入库；同目录的图片素材仍跟踪）
-artist-daily/outputs/*.md
+# artist-daily 的产物不入库（只跟踪 ledger/ 下的四个台账）
+artist-daily/outputs/
 
 # 凭据与运行时状态（含 token，禁止入库）
 .modelbest_token
