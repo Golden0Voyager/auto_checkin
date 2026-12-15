@@ -23,7 +23,11 @@
 | [`codearts-daily/`](codearts-daily/) | 华为云 CodeArts | 本机 launchd | 10:17 / 21:35 | ✅ 运行中 |
 | [`ima-daily-signin/`](ima-daily-signin/) | 腾讯 ima | 本机备用工具（日常已上云） | — | 🔧 凭证恢复用 |
 | [`qoder-daily/`](qoder-daily/) | Qoder CN / 国际版 | 本机 launchd（已停用） | — | ⏸️ 活动下线，代码保留 |
-| [`artist-daily/`](artist-daily/) | 当代艺术日报（非签到） | — | 每日生成 | 📝 输出归档 |
+| [`artist-daily/`](artist-daily/) | 当代艺术日报（非签到） | — | 每日生成 | 📝 输出归档（本地产物，不入库） |
+
+> `artist-daily/` 只跟踪 `ledger/` 下的四个台账（生成器唯一的选题状态，用于避免重复推荐）。
+> `outputs/` 里的日报和图片都是本地产物，已整体加入 `.gitignore`；换机器 clone 不会带过来，
+> 需要时从原机器拷贝，或从 git 历史里取。
 
 ## 两套运行体系
 
